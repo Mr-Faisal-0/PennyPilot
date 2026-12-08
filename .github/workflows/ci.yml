@@ -39,15 +39,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Verify committed GitHub Pages bundle sync
+        run: pytest tests/test_pages_sync.py -o faulthandler_timeout=15
+
       - name: Verify ML training & DSA benchmarks
         run: |
           python scripts/train_categorizer.py
+          python scripts/build_pages.py
           python scripts/benchmark_dsa.py
 
-      - name: Run unit, ML, API, JS & Pages tests
-        run: pytest --ignore=tests/test_mysql_integration.py -o faulthandler_timeout=20
-
-      - name: Run real MySQL 8.0 integration test
+      - name: Run full pytest suite (SQLite + MySQL 8.0)
         env:
           RUN_MYSQL_TESTS: "1"
           MYSQL_HOST: "127.0.0.1"
@@ -55,4 +56,4 @@ jobs:
           MYSQL_USER: "root"
           MYSQL_PASSWORD: ""
           MYSQL_TEST_DATABASE: "pennypilot_test"
-        run: pytest tests/test_mysql_integration.py -o faulthandler_timeout=20
+        run: pytest -o faulthandler_timeout=20

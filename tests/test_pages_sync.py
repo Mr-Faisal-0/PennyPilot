@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def test_docs_pages_bundle_synced():
@@ -28,4 +33,4 @@ def test_docs_pages_bundle_synced():
         dst = docs_dir / rel
         assert src.exists(), f"Missing static file: {src}"
         assert dst.exists(), f"Missing docs GitHub Pages file: {dst}"
-        assert src.read_bytes() == dst.read_bytes(), f"Out-of-sync file: {rel}"
+        assert _sha256(src) == _sha256(dst), f"Out-of-sync file: {rel}"
