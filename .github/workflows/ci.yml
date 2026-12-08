@@ -9,6 +9,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     services:
       mysql:
@@ -43,7 +44,10 @@ jobs:
           python scripts/train_categorizer.py
           python scripts/benchmark_dsa.py
 
-      - name: Run pytest suite (SQLite + MySQL 8.0)
+      - name: Run unit, ML, API, JS & Pages tests
+        run: pytest --ignore=tests/test_mysql_integration.py -o faulthandler_timeout=20
+
+      - name: Run real MySQL 8.0 integration test
         env:
           RUN_MYSQL_TESTS: "1"
           MYSQL_HOST: "127.0.0.1"
@@ -51,4 +55,4 @@ jobs:
           MYSQL_USER: "root"
           MYSQL_PASSWORD: ""
           MYSQL_TEST_DATABASE: "pennypilot_test"
-        run: pytest
+        run: pytest tests/test_mysql_integration.py -o faulthandler_timeout=20

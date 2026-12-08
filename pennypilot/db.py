@@ -240,6 +240,9 @@ class DatabaseManager:
             "charset": "utf8mb4",
             "cursorclass": DictCursor,
             "client_flag": CLIENT.FOUND_ROWS,
+            "connect_timeout": 5,
+            "read_timeout": 15,
+            "write_timeout": 15,
             "autocommit": False,
         }
         if include_db:
