@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PennyPilot — Take Control of Every Rupee</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="./js/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-hero">
+      <div class="brand-badge">
+        <span>₹</span>
+        <span>PennyPilot • Smart Personal Finance &amp; Expense Intelligence</span>
+      </div>
+      <h1>Take Control of Every Rupee.</h1>
+      <p class="lead">
+        Track income and expenses, enforce monthly budgets with automated alerts, and explore real-time
+        financial analytics powered by custom Data Structures &amp; Algorithms and a trained Naive Bayes categorizer.
+      </p>
+      <div class="feature-pills">
+        <div class="feature-pill">
+          <strong>O(log n) Binary Search &amp; O(n log n) Merge Sort</strong>
+          <span>Instant transaction filtering and stable multi-key sorting across 1,000+ records.</span>
+        </div>
+        <div class="feature-pill">
+          <strong>Hash Maps &amp; Binary Max-Heap</strong>
+          <span>Aggregate spending by category in O(n) and rank top spenders via Priority Queue.</span>
+        </div>
+        <div class="feature-pill">
+          <strong>LIFO Undo Stack &amp; FIFO Alert Queue</strong>
+          <span>Reverse recent edits safely and process monthly budget warnings in strict order.</span>
+        </div>
+        <div class="feature-pill">
+          <strong>Trained Smart Auto-Categorizer</strong>
+          <span>93.55% test-accuracy Multinomial Naive Bayes suggests categories as you type.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Sign In</button>
+        <button id="tab-register" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <div id="auth-error" class="alert-banner error hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" required />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign In to PennyPilot</button>
+      </form>
+
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" placeholder="Aarav Sharma" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" placeholder="aarav@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 chars)</label>
+          <input id="reg-password" type="password" minlength="6" placeholder="Create password" required />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Create Free Account</button>
+      </form>
+
+      <div class="divider"><span>or explore instantly</span></div>
+      <button id="demo-login-btn" class="btn btn-block" type="button">
+        Launch Demo Account (Aarav Sharma • ₹ Ledger)
+      </button>
+      <p id="auth-runtime-note" style="margin:0.85rem 0 0; font-size:0.78rem; color:var(--text-subtle); text-align:center;">
+        Detecting runtime mode...
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="logo-row">
+          <div class="logo-icon">₹</div>
+          <div class="logo-text">
+            <strong>PennyPilot</strong>
+            <small>Take Control of Every Rupee.</small>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="dashboard" type="button">
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-btn" data-view="transactions" type="button">
+            <span>Transactions</span>
+          </button>
+          <button class="nav-btn" data-view="budgets" type="button">
+            <span>Budgets &amp; Alerts</span>
+            <span id="nav-alert-badge" class="badge-count hidden">0</span>
+          </button>
+          <button class="nav-btn" data-view="analytics" type="button">
+            <span>Spending Analytics</span>
+          </button>
+          <button class="nav-btn" data-view="dsa" type="button">
+            <span>DSA &amp; ML Lab</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-actions">
+          <button id="sidebar-add-btn" class="btn btn-primary btn-block" type="button">+ Add Transaction</button>
+          <button id="seed-1000-btn" class="btn btn-block" type="button">Load 1,000 Sample Txns</button>
+          <button id="sidebar-export-btn" class="btn btn-block" type="button">Export CSV Report</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="runtime-mode-pill" class="mode-pill">
+          <span class="mode-dot"></span>
+          <span id="runtime-mode-label">Checking backend...</span>
+        </div>
+        <div class="user-card">
+          <div class="user-meta">
+            <strong id="user-name-label">User</strong>
+            <span id="user-email-label">email</span>
+          </div>
+          <button id="logout-btn" class="btn btn-sm" type="button">Sign Out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="view-title">Dashboard</h2>
+          <p id="view-subtitle">Overview of your Rupee cashflow, top spending categories, and budget health</p>
+        </div>
+        <div class="topbar-controls">
+          <button id="undo-btn" class="btn btn-sm" type="button" disabled>
+            Undo (<span id="undo-depth">0</span>)
+          </button>
+          <button id="notif-jump-btn" class="btn btn-sm" type="button">
+            Alerts (<span id="top-alert-count">0</span>)
+          </button>
+          <button id="theme-toggle-btn" class="btn btn-sm" type="button">Dark Mode</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Income</div>
+              <div id="kpi-income" class="kpi-value kpi-income num">₹0.00</div>
+              <div class="kpi-sub">All recorded inflows</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Expenses</div>
+              <div id="kpi-expenses" class="kpi-value kpi-expense num">₹0.00</div>
+              <div class="kpi-sub">All recorded outflows</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Net Balance</div>
+              <div id="kpi-balance" class="kpi-value num">₹0.00</div>
+              <div id="kpi-txn-count" class="kpi-sub">0 transactions tracked</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Savings Rate</div>
+              <div id="kpi-savings" class="kpi-value num">0.0%</div>
+              <div class="kpi-sub">Income retained after spend</div>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <h3>Monthly Cashflow</h3>
+                <small>Grouped via HashMap by YYYY-MM</small>
+              </div>
+              <div class="chart-box">
+                <canvas id="dash-cashflow-chart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Spending by Category</h3>
+                <small>O(n) HashMap aggregation</small>
+              </div>
+              <div class="chart-box">
+                <canvas id="dash-category-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Quick Record Transaction</h3>
+                <small>Auto-updates Undo Stack &amp; Budget Queue</small>
+              </div>
+              <form id="quick-txn-form">
+                <div class="form-group">
+                  <label for="quick-title">Title / Merchant Description</label>
+                  <input id="quick-title" type="text" placeholder="e.g., Swiggy lunch, Metro recharge, Freelance payout" required />
+                </div>
+                <div id="quick-ai-suggest" class="ai-suggest-box hidden">
+                  <span id="quick-ai-text">AI Suggestion: Food (97%)</span>
+                  <button id="quick-ai-apply" class="btn btn-sm" type="button">Apply</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                  <div class="form-group">
+                    <label for="quick-type">Type</label>
+                    <select id="quick-type">
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quick-amount">Amount (₹)</label>
+                    <input id="quick-amount" type="number" step="0.01" min="0.01" placeholder="450.00" required />
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem;">
+                  <div class="form-group">
+                    <label for="quick-category">Category</label>
+                    <select id="quick-category"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quick-date">Date</label>
+                    <input id="quick-date" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="quick-method">Payment</label>
+                    <select id="quick-method">
+                      <option value="UPI">UPI</option>
+                      <option value="Debit Card">Debit Card</option>
+                      <option value="Credit Card">Credit Card</option>
+                      <option value="NetBanking">NetBanking</option>
+                      <option value="NEFT">NEFT</option>
+                      <option value="Cash">Cash</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Save Transaction</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Top Spending Categories</h3>
+                <small>Ranked via Binary Max-Heap</small>
+              </div>
+              <div id="dash-top-categories" class="stack-list" style="margin-bottom:1.15rem;"></div>
+
+              <div class="card-header" style="margin-top:0.5rem;">
+                <h3>Recent Transactions</h3>
+                <button id="view-all-txns-btn" class="btn btn-sm" type="button">View All</button>
+              </div>
+              <div id="dash-recent-txns" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TRANSACTIONS -->
+        <section id="view-transactions" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Transactions Ledger</h3>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button id="txn-add-btn" class="btn btn-primary btn-sm" type="button">+ Add Transaction</button>
+                <button id="txn-export-btn" class="btn btn-sm" type="button">Download CSV</button>
+              </div>
+            </div>
+
+            <div class="filter-toolbar">
+              <input id="txn-search" type="text" placeholder="Smart search name, category, or exact ₹ amount (Binary Search)..." />
+              <select id="txn-filter-cat">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="txn-filter-type">
+                <option value="">All Types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+              <select id="txn-sort-by">
+                <option value="date">Merge Sort: Date</option>
+                <option value="amount">Merge Sort: Amount</option>
+                <option value="category">Merge Sort: Category</option>
+                <option value="title">Merge Sort: Title</option>
+              </select>
+              <select id="txn-sort-order">
+                <option value="desc">Descending</option>
+                <option value="asc">Ascending</option>
+              </select>
+            </div>
+
+            <div id="txn-telemetry" class="telemetry-strip mono">
+              <span>Waiting for telemetry...</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Method</th>
+                    <th>Type</th>
+                    <th style="text-align:right;">Amount (₹)</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txn-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: BUDGETS & ALERTS -->
+        <section id="view-budgets" class="view-section hidden">
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <h3>Monthly Budgets</h3>
+                <small>Spending tracked per category &amp; month</small>
+              </div>
+              <div id="budgets-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Set / Update Budget Limit</h3>
+                <small>Auto-enqueues alerts on threshold</small>
+              </div>
+              <form id="budget-form">
+                <div class="form-group">
+                  <label for="budget-category">Expense Category</label>
+                  <select id="budget-category"></select>
+                </div>
+                <div class="form-group">
+                  <label for="budget-month">Month</label>
+                  <input id="budget-month" type="month" required />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+                  <div class="form-group">
+                    <label for="budget-limit">Monthly Limit (₹)</label>
+                    <input id="budget-limit" type="number" step="1" min="1" placeholder="5000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="budget-threshold">Alert Threshold (%)</label>
+                    <input id="budget-threshold" type="number" min="10" max="100" value="80" required />
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Save Monthly Budget</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Budget Alert Notification Queue (FIFO)</h3>
+                <small id="queue-stats-line">Enqueued &amp; processed in strict FIFO order</small>
+              </div>
+              <button id="mark-all-read-btn" class="btn btn-sm" type="button">Mark All Read</button>
+            </div>
+            <div id="notifications-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ANALYTICS -->
+        <section id="view-analytics" class="view-section hidden">
+          <div class="card" style="margin-bottom:1.2rem;">
+            <div class="card-header">
+              <h3>Spending Analytics &amp; Reports</h3>
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <input id="analytics-month" type="month" style="width:auto;" />
+                <button id="analytics-clear-month" class="btn btn-sm" type="button">All Months</button>
+                <select id="analytics-type" style="width:auto;">
+                  <option value="expense">Expenses</option>
+                  <option value="income">Income</option>
+                </select>
+                <button id="analytics-export-btn" class="btn btn-primary btn-sm" type="button">Export CSV</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="analytics-monthly-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <div class="card">
+              <div class="card-header">
+                <h3>Category Breakdown</h3>
+                <small>Aggregated via HashMap &amp; ranked by Max-Heap</small>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Heap Rank</th>
+                      <th>Category</th>
+                      <th>Txns</th>
+                      <th>Avg (₹)</th>
+                      <th>Max (₹)</th>
+                      <th>Total (₹)</th>
+                      <th>Share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="analytics-cat-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Highest Individual Expenses</h3>
+                <small>Top 5 via Binary Max-Heap</small>
+              </div>
+              <div id="analytics-top-expenses" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: DSA & ML LAB -->
+        <section id="view-dsa" class="view-section hidden">
+          <div class="card" style="margin-bottom:1.2rem;">
+            <div class="card-header">
+              <div>
+                <h3>DSA Performance Lab — Linear Search vs Binary Search &amp; Merge Sort</h3>
+                <small>Benchmarked live across 100 to 10,000 Rupee transactions</small>
+              </div>
+              <button id="run-benchmark-btn" class="btn btn-primary btn-sm" type="button">Run Benchmark Now</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="chart-box">
+                <canvas id="dsa-search-chart"></canvas>
+              </div>
+              <div class="chart-box">
+                <canvas id="dsa-sort-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top:1rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dataset Size (N)</th>
+                    <th>Merge Sort (ms)</th>
+                    <th>Linear Search (µs)</th>
+                    <th>Binary Search (µs)</th>
+                    <th>Linear Comps</th>
+                    <th>Binary Comps</th>
+                    <th>Speedup</th>
+                    <th>HashMap Group (ms)</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Live Data Structures Telemetry</h3>
+                <small>Array, HashMap, LIFO Stack &amp; FIFO Queue</small>
+              </div>
+              <div id="dsa-structures-summary" class="stack-list" style="margin-bottom:1rem;"></div>
+              <div class="chart-box" style="height:200px;">
+                <canvas id="dsa-buckets-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Smart Categorizer (Trained Naive Bayes)</h3>
+                <small id="ml-metrics-badge">Multinomial Naive Bayes</small>
+              </div>
+              <div id="ml-stats-box" class="stack-list" style="margin-bottom:1rem;"></div>
+              <div class="form-group">
+                <label for="ml-test-input">Test Live Auto-Categorizer</label>
+                <input id="ml-test-input" type="text" placeholder="Type any expense, e.g., 'Indigo flight booking' or 'Bescom bill'" />
+              </div>
+              <div id="ml-test-output" class="telemetry-strip mono">
+                Type a description above to inspect class probabilities.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Time &amp; Space Complexity Analysis</h3>
+              <small>Verified Big-O bounds implemented in PennyPilot</small>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data Structure / Algorithm</th>
+                    <th>Role in PennyPilot</th>
+                    <th>Time Complexity</th>
+                    <th>Space Complexity</th>
+                  </tr>
+                </thead>
+                <tbody id="complexity-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TRANSACTION MODAL -->
+  <div id="txn-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modal-title">Add Transaction</h3>
+        <button id="modal-close-btn" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <form id="modal-txn-form">
+        <input id="modal-txn-id" type="hidden" />
+        <div class="form-group">
+          <label for="modal-txn-title">Title / Description</label>
+          <input id="modal-txn-title" type="text" required />
+        </div>
+        <div id="modal-ai-suggest" class="ai-suggest-box hidden">
+          <span id="modal-ai-text">AI Suggestion</span>
+          <button id="modal-ai-apply" class="btn btn-sm" type="button">Apply</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="form-group">
+            <label for="modal-txn-type">Type</label>
+            <select id="modal-txn-type">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modal-txn-amount">Amount (₹)</label>
+            <input id="modal-txn-amount" type="number" step="0.01" min="0.01" required />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div class="form-group">
+            <label for="modal-txn-category">Category</label>
+            <select id="modal-txn-category"></select>
+          </div>
+          <div class="form-group">
+            <label for="modal-txn-date">Date</label>
+            <input id="modal-txn-date" type="date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="modal-txn-method">Payment Method</label>
+          <select id="modal-txn-method">
+            <option value="UPI">UPI</option>
+            <option value="Debit Card">Debit Card</option>
+            <option value="Credit Card">Credit Card</option>
+            <option value="NetBanking">NetBanking</option>
+            <option value="NEFT">NEFT</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="modal-txn-notes">Notes (optional)</label>
+          <input id="modal-txn-notes" type="text" placeholder="Optional note" />
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Save Transaction</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
